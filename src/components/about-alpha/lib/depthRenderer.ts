@@ -1,4 +1,4 @@
-import { DEPTH_STRENGTH, IMAGE_ASPECT } from '../config';
+import { DEPTH_STRENGTH, IMAGE_ASPECT, SPIN } from '../config';
 import { createProgram, createQuad, fitCanvas, FULLSCREEN_VERTEX, loseContext } from './gl';
 import type { Frame } from './sequence';
 
@@ -9,13 +9,30 @@ uniform sampler2D uDepth;
 uniform vec2 uPointer;
 uniform vec2 uStrength;
 uniform vec2 uCoverScale;
+uniform float uSpin;
+uniform vec2 uSpinCenter;
+uniform float uSpinRadius;
+uniform float uImageAspect;
 varying vec2 vUv;
 void main() {
   vec2 uv = (vUv - 0.5) * uCoverScale + 0.5;
   float depth = texture2D(uDepth, uv).r;
   vec2 displaced = uv + uPointer * uStrength * (depth - 0.5) * 2.0;
   displaced = clamp(displaced, vec2(0.008), vec2(0.992));
-  gl_FragColor = texture2D(uColor, displaced);
+  vec4 color = texture2D(uColor, displaced);
+  // Spin a soft-edged disc around the ice symbol (final frame only; uSpin is 0 otherwise).
+  if (uSpin != 0.0) {
+    vec2 p = (displaced - uSpinCenter) * vec2(uImageAspect, 1.0);
+    float inside = 1.0 - smoothstep(uSpinRadius * 0.84, uSpinRadius, length(p));
+    if (inside > 0.0) {
+      float c = cos(uSpin);
+      float s = sin(uSpin);
+      vec2 q = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+      vec2 spun = uSpinCenter + q / vec2(uImageAspect, 1.0);
+      color = mix(color, texture2D(uColor, spun), inside);
+    }
+  }
+  gl_FragColor = color;
 }`;
 
 /** Draws one cave frame, cover-fitted, with depth-map parallax. */
@@ -28,6 +45,7 @@ export class DepthRenderer {
   depthTexture: WebGLTexture | null;
   uPointer: WebGLUniformLocation | null;
   uCoverScale: WebGLUniformLocation | null;
+  uSpin: WebGLUniformLocation | null;
   current: Frame | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -53,6 +71,10 @@ export class DepthRenderer {
     );
     this.uPointer = gl.getUniformLocation(this.program, 'uPointer');
     this.uCoverScale = gl.getUniformLocation(this.program, 'uCoverScale');
+    this.uSpin = gl.getUniformLocation(this.program, 'uSpin');
+    gl.uniform2f(gl.getUniformLocation(this.program, 'uSpinCenter'), SPIN.center.x, SPIN.center.y);
+    gl.uniform1f(gl.getUniformLocation(this.program, 'uSpinRadius'), SPIN.radius);
+    gl.uniform1f(gl.getUniformLocation(this.program, 'uImageAspect'), IMAGE_ASPECT);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   }
 
@@ -68,7 +90,8 @@ export class DepthRenderer {
     return texture;
   }
 
-  draw(frame: Frame, pointerX: number, pointerY: number) {
+  /** spin: rotation of the symbol disc in radians (0 = untouched). */
+  draw(frame: Frame, pointerX: number, pointerY: number, spin = 0) {
     const gl = this.gl;
     if (gl.isContextLost() || !fitCanvas(this.canvas)) return;
     if (frame !== this.current) {
@@ -86,6 +109,7 @@ export class DepthRenderer {
     if (view > IMAGE_ASPECT) gl.uniform2f(this.uCoverScale, 1, IMAGE_ASPECT / view);
     else gl.uniform2f(this.uCoverScale, view / IMAGE_ASPECT, 1);
     gl.uniform2f(this.uPointer, pointerX, pointerY);
+    gl.uniform1f(this.uSpin, spin);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

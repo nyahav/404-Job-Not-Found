@@ -81,9 +81,12 @@ export function buildTimeline(chapters: Array<{ weight: number; cardCount: numbe
       });
     }
 
+    // The last chapter's anchor is the very end, where the final frame (and the symbol spin) is.
     const anchor = isFirst
       ? 0
-      : n > 0
+      : isLast
+        ? 1
+        : n > 0
         ? Math.min(r0 + 0.2 * U + 0.07 * U * (n - 1) + 0.02 * U, r1)
         : (enter as Range)[1] + 0.03 * U;
 

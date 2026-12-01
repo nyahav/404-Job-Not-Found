@@ -32,3 +32,17 @@ export const FONT_LOADS: Array<[font: string, text?: string]> = [
   ['400 1em "Heebo"', 'אבג'],
   ['400 1em "Frank Ruhl Libre"', 'אבג'],
 ];
+
+/**
+ * The ice symbol in the final frame spins while the contact section is on screen.
+ * center: in texture UV (y up), radius: in image-height units.
+ */
+export const SPIN = {
+  center: { x: 0.5, y: 0.526 },
+  radius: 0.25,
+  /** radians per second at full speed */
+  speed: (Math.PI * 2) / 10,
+};
+
+/** Ring carousel: hold on each card, then turn to the next. */
+export const RING = { holdMs: 2400, turnMs: 900, radius: 430, phoneRadius: 150 };

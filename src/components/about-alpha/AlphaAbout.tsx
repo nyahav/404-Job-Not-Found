@@ -10,7 +10,9 @@ import {
   LOADER_TIMEOUT_MS,
   MIN_LOADER_MS,
   POINTER_SMOOTHING,
+  RING,
   SCROLL_SMOOTHING,
+  SPIN,
   VH_PER_WEIGHT,
 } from './config';
 import type { ArticleSummary } from '../site/articleCards';
@@ -150,6 +152,73 @@ export default function AlphaAbout({ basePath, articles }: Props) {
       Array.from(stage.querySelectorAll<HTMLElement>(`[data-card-of="${i}"]`)),
     );
 
+    // Ring carousels: hold on a card, turn to the next, pause while hovered.
+    const rings = Array.from(stage.querySelectorAll<HTMLElement>('[data-ring]')).map((el) => ({
+      el,
+      cards: Array.from(el.querySelectorAll<HTMLElement>('[data-ring-card]')),
+      pos: 0,
+      from: 0,
+      to: 0,
+      turning: false,
+      elapsed: 0,
+    }));
+    const updateRings = (dt: number) => {
+      for (const ring of rings) {
+        if (ring.el.style.visibility !== 'visible') continue;
+        const n = ring.cards.length;
+        if (!ring.el.matches(':hover')) {
+          ring.elapsed += dt;
+          if (ring.turning) {
+            const t = reduced ? 1 : Math.min(ring.elapsed / RING.turnMs, 1);
+            ring.pos = ring.from + easeInOutCubic(t) * (ring.to - ring.from);
+            if (t >= 1) {
+              ring.turning = false;
+              ring.elapsed = 0;
+              ring.pos = ring.to % n;
+              ring.from = ring.to = ring.pos;
+            }
+          } else if (ring.elapsed >= RING.holdMs) {
+            ring.turning = true;
+            ring.elapsed = 0;
+            ring.from = ring.pos;
+            ring.to = ring.pos + 1;
+          }
+        }
+        const radius = (isPhone ? RING.phoneRadius : RING.radius) * unit;
+        ring.cards.forEach((card, k) => {
+          const theta = ((k - ring.pos) / n) * Math.PI * 2;
+          const front = (Math.cos(theta) + 1) / 2; // 1 = facing the viewer
+          const x = Math.sin(theta) * radius;
+          const z = (Math.cos(theta) - 1) * radius;
+          const turn = -Math.sin(theta) * 28;
+          card.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg)`;
+          card.style.opacity = (0.18 + 0.82 * Math.pow(front, 1.6)).toFixed(3);
+          card.style.zIndex = String(Math.round(front * 100));
+          card.style.filter = front > 0.97 ? '' : `blur(${((1 - front) * 2.5).toFixed(2)}px)`;
+          card.toggleAttribute('data-front', front > 0.97);
+        });
+      }
+    };
+
+    // The ice symbol spins while the last frame (contact section) is on screen.
+    const TAU = Math.PI * 2;
+    let spinAngle = 0;
+    let spinSpeed = 0;
+    const updateSpin = (dt: number, onLastFrame: boolean) => {
+      const active = onLastFrame && !reduced;
+      if (active) {
+        spinSpeed = lerp(spinSpeed, SPIN.speed, damp(0.03, dt));
+        spinAngle = (spinAngle + spinSpeed * (dt / 1000)) % TAU;
+      } else if (spinAngle !== 0) {
+        // Settle back to the symbol's normal pose by the shortest way round.
+        spinSpeed = 0;
+        const target = spinAngle > Math.PI ? TAU : 0;
+        spinAngle = lerp(spinAngle, target, damp(0.12, dt));
+        if (Math.abs(spinAngle - target) < 0.002) spinAngle = 0;
+      }
+      return spinAngle;
+    };
+
     // Write styles only when they change.
     const written = new Map<HTMLElement, string>();
     const applyState = (el: HTMLElement | null, s: ReturnType<typeof stateStyle>) => {
@@ -283,8 +352,10 @@ export default function AlphaAbout({ basePath, articles }: Props) {
       const kp = damp(POINTER_SMOOTHING, dt);
       pointer.x = lerp(pointer.x, pointerTarget.x, kp);
       pointer.y = lerp(pointer.y, pointerTarget.y, kp);
+      const lastFrame = sequence.frames[FRAME_COUNT - 1];
+      const spin = updateSpin(dt, index === FRAME_COUNT - 1 && frame !== null && frame === lastFrame);
       if (renderer && frame) {
-        renderer.draw(frame, pointer.x, pointer.y);
+        renderer.draw(frame, pointer.x, pointer.y, spin);
         updateGlass(stage, cave);
       }
 
@@ -308,6 +379,7 @@ export default function AlphaAbout({ basePath, articles }: Props) {
           if (timing) applyState(card, stateStyle(progress, timing));
         });
       });
+      updateRings(dt);
 
       const navId = chapters[current]?.nav ?? '';
       if (navId !== nav) {
@@ -348,7 +420,12 @@ export default function AlphaAbout({ basePath, articles }: Props) {
           <div className="ap-content">
             {chapters.map((chapter, i) =>
               chapter.cards?.length ? (
-                <CardGroup cards={chapter.cards} chapterIndex={i} key={`cards-${chapter.id}`} />
+                <CardGroup
+                  cards={chapter.cards}
+                  chapterIndex={i}
+                  key={`cards-${chapter.id}`}
+                  layout={chapter.cardLayout}
+                />
               ) : chapter.showcase?.length ? (
                 <ShowcaseGroup
                   articles={chapter.id === 'articles'}

@@ -8,7 +8,17 @@ export interface CardData {
   body: ReactNode;
   /** Desktop vertical stagger, in design px. */
   offset: number;
+  /** Number and title on one line (toolkit cards). */
+  inlineTitle?: boolean;
+  /** The highlighted card (centred in the experience layout). */
+  featured?: boolean;
 }
+
+/**
+ * How a chapter's glass cards are laid out on desktop: a staggered row (default), the experience
+ * grid with the featured card in the centre, or a rotating 3D ring.
+ */
+export type CardLayout = 'row' | 'journey' | 'ring';
 
 export interface ChapterData {
   id: string;
@@ -22,15 +32,20 @@ export interface ChapterData {
   /** A wider copy column for the longer paragraphs. */
   wide?: boolean;
   cards?: CardData[];
+  cardLayout?: CardLayout;
   /** The site's own showcase cards (same component and look as the old home page). */
   showcase?: ShowcaseCardItem[];
   /** Direction of the headline, for the English headlines. */
   headlineDir?: 'ltr';
+  /** Indexes of words in line 1 to show in the accent colour. */
+  line1Accent?: number[];
 }
 
-/** How many scroll-driven cards a chapter has. */
+/** How many scroll-driven elements a chapter has (a ring moves as one). */
 export const cardCount = (chapter: ChapterData) =>
-  chapter.cards?.length ?? chapter.showcase?.length ?? 0;
+  chapter.cardLayout === 'ring' && chapter.cards?.length
+    ? 1
+    : (chapter.cards?.length ?? chapter.showcase?.length ?? 0);
 
 export interface NavLink {
   id: string;
@@ -76,7 +91,7 @@ const experience = [
   {
     role: 'מהנדס תוכנה',
     company: 'PTBox',
-    period: 'יוני 2025 – היום',
+    period: 'יוני 2025 – יוני 2026',
     highlights: [
       'תכנון שירות תזמור מרכזי שהגדיל את תפוקת הכלים פי 3 והפחית את זמן התזמון מ־200 ל־5 מילישניות, באמצעות מתזמן משוקלל ומטמון בזיכרון.',
       'הפחתת קריסות OOM של קונטיינרים בכ־90% באמצעות בקרת קבלה היברידית, תעדוף משימות ומנגנון התאוששות מבוסס Docker.',
@@ -110,21 +125,18 @@ const experience = [
 const skillGroups = [
   {
     number: '01',
-    mark: 'λ',
     title: 'שפות ופיתוח',
     skills: 'Python, FastAPI, Java, Kotlin, JavaScript, TypeScript, React',
     dir: 'ltr' as const,
   },
   {
     number: '02',
-    mark: '⌘',
     title: 'תשתיות וענן',
     skills: 'Docker, Kubernetes, RabbitMQ, AWS, GCP, Helm, Terraform, GitHub Actions',
     dir: 'ltr' as const,
   },
   {
     number: '03',
-    mark: '∿',
     title: 'מערכות ונתונים',
     skills: 'מערכות מבוזרות, תכנון API, PostgreSQL, MySQL, MongoDB, BigQuery',
     dir: 'rtl' as const,
@@ -149,7 +161,6 @@ const principles = [
   },
 ];
 
-const JOB_OFFSETS = [0, 72, 24, 96];
 const TRIO_OFFSETS = [0, 120, 40];
 
 export function buildChapters(basePath: string, articles: ArticleSummary[]): ChapterData[] {
@@ -197,8 +208,10 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
       line1: 'המסע',
       line2: 'המקצועי.',
       detail: <p>ארבע תחנות. מסלול אחד של פתרון בעיות, אחריות וצמיחה.</p>,
+      cardLayout: 'journey',
       cards: experience.map((job, index) => ({
-        offset: JOB_OFFSETS[index] ?? 0,
+        offset: 0,
+        featured: index === 0,
         meta: (
           <>
             <span dir="ltr">{job.company}</span>
@@ -224,12 +237,8 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
       detail: <p>הטכנולוגיה משתנה. היכולת לבחור את הכלי הנכון נשארת.</p>,
       cards: skillGroups.map((group, index) => ({
         offset: TRIO_OFFSETS[index] ?? 0,
-        meta: (
-          <>
-            <span>{group.number}</span>
-            <span aria-hidden="true">{group.mark}</span>
-          </>
-        ),
+        inlineTitle: true,
+        meta: <span>{group.number}</span>,
         title: group.title,
         body: <p dir={group.dir}>{group.skills}</p>,
       })),
@@ -261,25 +270,13 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
       ),
     },
     {
-      id: 'values',
-      nav: 'project',
-      weight: 1.6,
-      line1: 'הנדסה טובה',
-      line2: 'מרגישה פשוטה.',
-      cards: principles.map((principle, index) => ({
-        offset: TRIO_OFFSETS[index] ?? 0,
-        meta: <span>{principle.number}</span>,
-        title: principle.title,
-        body: <p>{principle.description}</p>,
-      })),
-    },
-    {
       id: 'education',
       nav: 'education',
-      weight: 1.4,
-      line1: 'יסודות',
-      line2: 'להמשך הדרך.',
+      weight: 1.8,
+      line1: 'הנדסה טובה',
+      line2: 'מרגישה פשוטה.',
       detail: <p>סקרנות, למידה, ועבודת צוות - בכל תחנה.</p>,
+      cardLayout: 'ring',
       cards: [
         {
           offset: 0,
@@ -303,6 +300,12 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
           title: 'לוחם וחובש קרבי',
           body: <p>פלס״ר 7. הכשרת חיילים למצבי לחץ ופיתוח עבודת צוות, אחריות ויכולת הסתגלות.</p>,
         },
+        ...principles.map((principle) => ({
+          offset: 0,
+          meta: <span>{principle.number}</span>,
+          title: principle.title,
+          body: <p>{principle.description}</p>,
+        })),
       ],
     },
     {
@@ -337,11 +340,12 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
       id: 'contact',
       nav: 'contact',
       weight: 1,
-      line1: 'נשאר משהו',
+      line1: 'תמיד נשאר משהו',
+      line1Accent: [0],
       line2: 'לבנות.',
       detail: (
         <>
-          <p>נדבר?</p>
+          <p className="ap-cta-big">נדבר?</p>
           <div className="ap-actions">
             <a
               className="ap-btn ap-btn--accent"
