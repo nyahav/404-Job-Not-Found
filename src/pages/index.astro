@@ -47,6 +47,7 @@ const structuredData = {
 >
   <Fragment slot="head">
     <JsonLd data={structuredData} />
+    <meta name="google-site-verification" content="waj1_PDtWbUW0DkqMGLUdRaxb5QikkjckrwwXAGe8YQ" />
     <meta name="theme-color" content="#02060b" />
     <style is:inline>
       html {
@@ -69,12 +70,14 @@ const structuredData = {
         .ap-preloader {
           display: none;
         }
-        .ap-header,
-        .ap-copy:not([data-start-hidden]) .ap-word,
-        .ap-copy:not([data-start-hidden]) .ap-detail {
+        .ap-header {
           opacity: 1 !important;
           transform: none !important;
-          filter: none !important;
+        }
+        .ap-copy[data-start-hidden],
+        .ap-card,
+        .ap-showcase__item {
+          visibility: hidden;
         }
       </style>
     </noscript>

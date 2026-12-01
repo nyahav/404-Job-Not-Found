@@ -1002,6 +1002,22 @@
   line-height: 1.8;
 }
 
+.article-reading__byline {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+  text-align: right;
+}
+
+.article-reading__byline a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.article-reading__byline a:hover {
+  text-decoration: underline;
+}
+
 .article-reading__author {
   margin-top: var(--space-10);
   padding-top: var(--space-6);

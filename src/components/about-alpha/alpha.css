@@ -438,7 +438,12 @@ html:has(.ap-root) body {
   --col: calc(400 * var(--u));
 }
 
-.ap-copy[data-start-hidden] {
+/*
+ * Hidden-until-scrolled states apply only once the script has started ([data-enhanced]), so the
+ * server HTML stays fully readable for crawlers. Before that the opaque preloader covers the stage,
+ * so visitors see no difference.
+ */
+.ap-root[data-enhanced] .ap-copy[data-start-hidden] {
   opacity: 0;
   visibility: hidden;
 }
@@ -477,6 +482,9 @@ html:has(.ap-root) body {
 .ap-word {
   display: inline-block;
   white-space: pre;
+}
+
+.ap-root[data-enhanced] .ap-word {
   opacity: var(--reveal, 0);
   transform: translate3d(0, calc((1 - var(--reveal, 0)) * 28 * var(--u)), 0);
   filter: blur(calc((1 - var(--reveal, 0)) * 7px));
@@ -492,6 +500,9 @@ html:has(.ap-root) body {
   gap: calc(14 * var(--u));
   font-size: calc(18 * var(--u));
   line-height: calc(21.96 * var(--u));
+}
+
+.ap-root[data-enhanced] .ap-detail {
   opacity: var(--detail, 0);
   transform: translate3d(0, calc((1 - var(--detail, 0)) * 18 * var(--u)), 0);
   filter: blur(calc((1 - var(--detail, 0)) * 5px));
@@ -611,9 +622,12 @@ html:has(.ap-root) body {
   border-radius: var(--card-radius);
   background: var(--card-fill);
   box-shadow: var(--card-shadow);
+  will-change: opacity, transform;
+}
+
+.ap-root[data-enhanced] .ap-card {
   opacity: 0;
   visibility: hidden;
-  will-change: opacity, transform;
 }
 
 /* A thin sunrise line along the top edge of each glass card. */
@@ -716,10 +730,13 @@ html:has(.ap-root) body {
   display: flex;
   min-width: 0;
   grid-column: span 4;
-  opacity: 0;
-  visibility: hidden;
   pointer-events: auto;
   will-change: opacity, transform;
+}
+
+.ap-root[data-enhanced] .ap-showcase__item {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .ap-showcase__item > .feature-card-reveal {
@@ -1073,7 +1090,7 @@ html:has(.ap-root) body {
     animation-delay: 0s;
   }
 
-  .ap-word {
+  .ap-root[data-enhanced] .ap-word {
     transition: none;
   }
 }

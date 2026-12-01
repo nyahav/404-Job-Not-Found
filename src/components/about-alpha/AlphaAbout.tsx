@@ -78,6 +78,8 @@ export default function AlphaAbout({ basePath, articles }: Props) {
     if (!root || !scene || !stage || !probe || !caveHost || !burnHost || !counter || !bar) return;
 
     let alive = true;
+    // From here on the scroll story owns visibility (see [data-enhanced] in alpha.css).
+    root.dataset.enhanced = '';
     const timers: number[] = [];
     const go = (next: Phase) => {
       if (alive) setPhase(next);
@@ -319,6 +321,7 @@ export default function AlphaAbout({ basePath, articles }: Props) {
 
     return () => {
       alive = false;
+      delete root.dataset.enhanced;
       cancelAnimationFrame(raf);
       timers.forEach((id) => window.clearTimeout(id));
       window.removeEventListener('scroll', updateTarget);
