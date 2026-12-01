@@ -5,6 +5,8 @@ interface Props {
   lang?: string;
   dir?: 'ltr' | 'rtl';
   wide?: boolean;
+  /** Full-bleed page that brings its own header (no site navbar or footer). */
+  bare?: boolean;
   theme?: 'default' | 'alpine';
   ogType?: 'website' | 'article' | 'profile';
   noIndex?: boolean;
@@ -24,6 +26,7 @@ const {
   lang = 'en',
   dir = 'ltr',
   wide = false,
+  bare = false,
   theme = 'default',
   ogType = 'website',
   noIndex = false,
@@ -121,20 +124,21 @@ const websiteSchema = {
   </head>
   <body
     class:list={[
-      'min-h-screen bg-base text-primary antialiased',
+      'min-h-screen bg-base text-primary',
+      !bare && 'antialiased',
       theme === 'alpine' && 'alpine-site',
     ]}
   >
     <a class="skip-link" href="#main-content">
       Skip to content
     </a>
-    <SiteNavbar basePath={basePath} currentPath={Astro.url.pathname} />
+    {!bare && <SiteNavbar basePath={basePath} currentPath={Astro.url.pathname} />}
     <main
-      class:list={['site-main mx-auto', wide ? 'max-w-none' : 'max-w-5xl px-6 py-16 sm:py-24']}
+      class:list={[!bare && 'site-main mx-auto', !bare && (wide ? 'max-w-none' : 'max-w-5xl px-6 py-16 sm:py-24')]}
       id="main-content"
     >
       <slot />
     </main>
-    <SiteFooter basePath={basePath} />
+    {!bare && <SiteFooter basePath={basePath} />}
   </body>
 </html>

@@ -1,7 +1,12 @@
 ---
 import JsonLd from '../components/site/JsonLd.astro';
-import AscentAbout from '../components/site/AscentAbout.astro';
+import AlphaAbout from '../components/about-alpha/AlphaAbout';
+import { ASSET_BASE } from '../components/about-alpha/config';
 import SiteLayout from '../layouts/SiteLayout.astro';
+
+const basePath = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 
 const description =
   'הכירו את יהב ניר, מהנדס תוכנה המתמחה במערכות מבוזרות, שירותי Backend ואמינות מערכות.';
@@ -21,16 +26,40 @@ const structuredData = {
 };
 ---
 
-<SiteLayout
-  title="אודות | יהב ניר"
-  description={description}
-  lang="he"
-  dir="rtl"
-  wide
-  theme="alpine"
->
+<SiteLayout title="אודות | יהב ניר" description={description} lang="he" dir="rtl" wide bare>
   <Fragment slot="head">
     <JsonLd data={structuredData} />
+    <meta name="theme-color" content="#02060b" />
+    <style is:inline>
+      html {
+        background: #02060b;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400&family=Instrument+Serif:ital@1&display=block"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" crossorigin="anonymous" href={`${ASSET_BASE}/cave-000.jpg`} />
+    <link
+      rel="preload"
+      as="image"
+      crossorigin="anonymous"
+      href={`${ASSET_BASE}/depth-000.webp`}
+    />
+    <noscript>
+      <style is:inline>
+        .ap-preloader {
+          display: none;
+        }
+        .ap-header,
+        .ap-copy:not([data-start-hidden]) .ap-word,
+        .ap-copy:not([data-start-hidden]) .ap-detail {
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+      </style>
+    </noscript>
   </Fragment>
-  <AscentAbout />
+  <AlphaAbout client:load basePath={basePath} />
 </SiteLayout>

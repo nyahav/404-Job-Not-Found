@@ -65,6 +65,14 @@ const isCurrent = (path: string) => {
         </a>
       ))}
       <a
+        class="site-nav__link"
+        download="Yahav-Nir-Resume.pdf"
+        href={`${normalizedBasePath}Yahav-Nir-Resume.pdf`}
+        type="application/pdf"
+      >
+        Resume
+      </a>
+      <a
         aria-label="LinkedIn profile (opens in a new tab)"
         class="site-nav__social"
         href="https://www.linkedin.com/in/nir-yahav/"
@@ -141,6 +149,14 @@ const isCurrent = (path: string) => {
           {link.label}
         </a>
       ))}
+      <a
+        class="site-nav__mobile-link"
+        download="Yahav-Nir-Resume.pdf"
+        href={`${normalizedBasePath}Yahav-Nir-Resume.pdf`}
+        type="application/pdf"
+      >
+        Resume (PDF)
+      </a>
     </div>
   </nav>
 </header>
