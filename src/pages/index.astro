@@ -1,9 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import ArticleBento from '../components/site/ArticleBento';
-import FeatureBento from '../components/site/FeatureBento';
-import HomeHero from '../components/site/HomeHero';
+import AlphaAbout from '../components/about-alpha/AlphaAbout';
+import { ASSET_BASE } from '../components/about-alpha/config';
+import JsonLd from '../components/site/JsonLd.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+
+const basePath = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 
 const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((first, second) => second.data.pubDate.valueOf() - first.data.pubDate.valueOf())
@@ -13,40 +17,67 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
     description: article.data.description,
     pubDate: article.data.pubDate.toISOString(),
   }));
-const basePath = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+
+const description =
+  'הכירו את יהב ניר, מהנדס תוכנה המתמחה במערכות מבוזרות, שירותי בקאנד ואמינות מערכות.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: 'יהב ניר | 404 - Job Not Found',
+  url: new URL(basePath, Astro.site).toString(),
+  mainEntity: {
+    '@type': 'Person',
+    name: 'יהב ניר',
+    jobTitle: 'מהנדס תוכנה',
+    description,
+    email: 'mailto:yahavnirr@gmail.com',
+    sameAs: ['https://www.linkedin.com/in/nir-yahav/', 'https://github.com/nyahav'],
+  },
+};
 ---
 
 <SiteLayout
-  title="404 - Job Not Found"
-  description="Articles and interactive demos exploring software and the web."
+  title="יהב ניר | 404 - Job Not Found"
+  description={description}
+  lang="he"
+  dir="rtl"
+  ogType="profile"
   wide
+  bare
 >
-  <div class="home-page">
-    <HomeHero basePath={basePath} client:load />
-
-    <section aria-labelledby="projects-title" class="features-section" id="projects">
-      <div class="section-intro">
-        <div>
-          <p class="eyebrow-token">Explore / 01—03</p>
-          <h2 id="projects-title">Built to be explored.</h2>
-        </div>
-      </div>
-      <FeatureBento basePath={basePath} client:visible />
-    </section>
-
-    <section aria-labelledby="articles-title" class="articles-section" id="articles">
-      <div class="section-intro">
-        <div>
-          <p class="eyebrow-token">The notebook / 01—03</p>
-          <h2 id="articles-title">Articles</h2>
-        </div>
-        <a class="articles-section__link" href={`${basePath}articles/`}>
-          All articles
-        </a>
-      </div>
-      <ArticleBento articles={articles} basePath={basePath} client:visible />
-    </section>
-  </div>
+  <Fragment slot="head">
+    <JsonLd data={structuredData} />
+    <meta name="theme-color" content="#02060b" />
+    <style is:inline>
+      html {
+        background: #02060b;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400&family=Instrument+Serif:ital@1&display=block"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" crossorigin="anonymous" href={`${ASSET_BASE}/cave-000.jpg`} />
+    <link
+      rel="preload"
+      as="image"
+      crossorigin="anonymous"
+      href={`${ASSET_BASE}/depth-000.webp`}
+    />
+    <noscript>
+      <style is:inline>
+        .ap-preloader {
+          display: none;
+        }
+        .ap-header,
+        .ap-copy:not([data-start-hidden]) .ap-word,
+        .ap-copy:not([data-start-hidden]) .ap-detail {
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+  <AlphaAbout articles={articles} basePath={basePath} client:load />
 </SiteLayout>

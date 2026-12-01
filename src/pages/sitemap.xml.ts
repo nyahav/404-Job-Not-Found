@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 
-const staticPages = ['', 'about/', 'articles/', 'cloud-architect/', 'database-explorer/', '3-am/'];
+const staticPages = ['', 'articles/', 'cloud-architect/', 'database-explorer/', '3-am/'];
 
 const escapeXml = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

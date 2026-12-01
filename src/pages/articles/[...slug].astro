@@ -38,7 +38,7 @@ const articleSchema = {
     '@type': 'Person',
     name: article.data.author,
     description: article.data.authorBio,
-    url: new URL('about/', siteBase).toString(),
+    url: siteBase.toString(),
     '@id': `${siteBase.toString()}#yahav-nir`,
   },
   publisher: {
@@ -131,7 +131,7 @@ const breadcrumbSchema = {
       <p>
         <strong>{article.data.author}</strong> — {article.data.authorBio}
       </p>
-      <a href={`${basePath}about/`}>מידע נוסף על יהב ניר</a>
+      <a href={basePath}>מידע נוסף על יהב ניר</a>
     </footer>
   </article>
 </SiteLayout>

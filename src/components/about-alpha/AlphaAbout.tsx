@@ -13,7 +13,8 @@ import {
   SCROLL_SMOOTHING,
   VH_PER_WEIGHT,
 } from './config';
-import { buildChapters } from './content';
+import type { ArticleSummary } from '../site/articleCards';
+import { buildChapters, cardCount } from './content';
 import CopyState from './CopyState';
 import Cursor from './Cursor';
 import Header from './Header';
@@ -31,19 +32,21 @@ import {
 } from './lib/motion';
 import { Sequence } from './lib/sequence';
 import Preloader from './Preloader';
+import ShowcaseGroup from './ShowcaseGroup';
 import './alpha.css';
 
 type Phase = 'loading' | 'burning' | 'ready' | 'done';
 
 interface Props {
   basePath: string;
+  articles: ArticleSummary[];
 }
 
-export default function AlphaAbout({ basePath }: Props) {
-  const chapters = useMemo(() => buildChapters(basePath), [basePath]);
+export default function AlphaAbout({ basePath, articles }: Props) {
+  const chapters = useMemo(() => buildChapters(basePath, articles), [basePath, articles]);
   const timeline = useMemo(
     () =>
-      buildTimeline(chapters.map((c) => ({ weight: c.weight, cardCount: c.cards?.length ?? 0 }))),
+      buildTimeline(chapters.map((c) => ({ weight: c.weight, cardCount: cardCount(c) }))),
     [chapters],
   );
   const totalWeight = chapters.reduce((sum, c) => sum + c.weight, 0);
@@ -343,6 +346,14 @@ export default function AlphaAbout({ basePath }: Props) {
             {chapters.map((chapter, i) =>
               chapter.cards?.length ? (
                 <CardGroup cards={chapter.cards} chapterIndex={i} key={`cards-${chapter.id}`} />
+              ) : chapter.showcase?.length ? (
+                <ShowcaseGroup
+                  articles={chapter.id === 'articles'}
+                  basePath={basePath}
+                  chapterIndex={i}
+                  items={chapter.showcase}
+                  key={`showcase-${chapter.id}`}
+                />
               ) : null,
             )}
             {chapters.map((chapter, i) => (

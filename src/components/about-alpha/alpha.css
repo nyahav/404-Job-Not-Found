@@ -66,24 +66,23 @@ html:has(.ap-root) body {
   }
 }
 
-.ap-root *,
-.ap-root *::before,
-.ap-root *::after {
+/* Resets use :where() (zero specificity) so the embedded site cards keep their own styles. */
+:where(.ap-root) :where(*, *::before, *::after) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-.ap-root :is(h1, h2, h3) {
+:where(.ap-root) :where(h1, h2, h3) {
   font: inherit;
 }
 
-.ap-root a {
+:where(.ap-root) :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.ap-root button {
+:where(.ap-root) :where(button) {
   font: inherit;
   font-stretch: inherit;
   color: inherit;
@@ -91,11 +90,11 @@ html:has(.ap-root) body {
   border: 0;
 }
 
-.ap-root img {
+:where(.ap-root) :where(img) {
   display: block;
 }
 
-.ap-root ul {
+:where(.ap-root) :where(ul) {
   list-style: none;
 }
 
@@ -218,15 +217,50 @@ html:has(.ap-root) body {
 }
 
 .ap-brand__mark {
+  color: var(--accent);
   font-family: var(--serif);
   font-style: italic;
   font-stretch: normal;
   font-size: calc(32 * var(--u));
   letter-spacing: -0.035em;
+  transition:
+    text-shadow 0.35s ease,
+    transform 0.45s var(--ease);
 }
 
 .ap-brand__slash {
+  display: inline-block;
   opacity: 0.5;
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.3s ease,
+    color 0.3s ease;
+}
+
+.ap-brand__name {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat left 100% / 0 1px;
+  transition:
+    color 0.3s ease,
+    background-size 0.45s var(--ease);
+}
+
+.ap-brand:hover .ap-brand__mark,
+.ap-brand:focus-visible .ap-brand__mark {
+  text-shadow: 0 0 calc(18 * var(--u)) rgb(var(--accent-rgb) / 70%);
+  transform: translateY(calc(-1 * var(--u)));
+}
+
+.ap-brand:hover .ap-brand__slash,
+.ap-brand:focus-visible .ap-brand__slash {
+  color: var(--accent);
+  opacity: 1;
+  transform: rotate(18deg);
+}
+
+.ap-brand:hover .ap-brand__name,
+.ap-brand:focus-visible .ap-brand__name {
+  color: var(--accent);
+  background-size: 100% 1px;
 }
 
 .ap-controls {
@@ -266,37 +300,77 @@ html:has(.ap-root) body {
     color 0.3s ease;
 }
 
+.ap-pill__link:hover {
+  color: var(--accent);
+}
+
 .ap-pill__link[aria-current='true'] {
-  background: var(--white);
-  color: var(--black);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 calc(18 * var(--u)) rgb(var(--accent-rgb) / 45%);
 }
 
-.ap-menu {
-  display: flex;
-}
-
-.ap-menu__label {
-  height: calc(41 * var(--u));
-  padding: 0 calc(20 * var(--u));
-  border-radius: 99px;
-  background: var(--white) !important;
-  color: var(--black) !important;
-  font-size: calc(18 * var(--u));
-  line-height: calc(21 * var(--u));
-}
-
-.ap-menu__icon {
+/* Icon-only menu button; "Menu" slides in below it on hover. */
+.ap-root .ap-menu-btn {
+  position: relative;
   display: grid;
   width: calc(41 * var(--u));
   height: calc(41 * var(--u));
   place-items: center;
   border-radius: 50%;
-  background: var(--white) !important;
+  background: var(--white);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.35s var(--ease);
 }
 
-.ap-menu__icon img {
+.ap-menu-btn img {
   width: calc(12 * var(--u));
   height: calc(12 * var(--u));
+  transition: transform 0.45s var(--ease);
+}
+
+.ap-menu-btn__label {
+  position: absolute;
+  top: calc(100% + 8 * var(--u));
+  left: 50%;
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border: 1px solid rgb(var(--accent-rgb) / 45%);
+  border-radius: 99px;
+  background: rgba(6, 17, 32, 0.72);
+  color: var(--accent);
+  font-size: calc(14 * var(--u));
+  line-height: calc(17 * var(--u));
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(-6 * var(--u)));
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease);
+}
+
+.ap-root .ap-menu-btn:hover,
+.ap-root .ap-menu-btn:focus-visible {
+  background: var(--accent);
+  box-shadow: 0 0 calc(22 * var(--u)) rgb(var(--accent-rgb) / 50%);
+  transform: scale(1.06);
+}
+
+.ap-menu-btn:hover img,
+.ap-menu-btn:focus-visible img {
+  transform: rotate(90deg);
+}
+
+.ap-menu-btn:hover .ap-menu-btn__label,
+.ap-menu-btn:focus-visible .ap-menu-btn__label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ap-menu-btn[aria-expanded='true'] .ap-menu-btn__label {
+  opacity: 0;
 }
 
 .ap-menu-panel {
@@ -390,6 +464,14 @@ html:has(.ap-root) body {
   font-style: italic;
   font-synthesis: none;
   letter-spacing: -0.025em;
+  color: var(--accent);
+  text-shadow: 0 0 calc(28 * var(--u)) rgb(var(--accent-rgb) / 28%);
+}
+
+/* English headlines (explore, articles) keep the right-hand alignment of the page. */
+.ap-headline[dir='ltr'] {
+  align-items: flex-end;
+  text-align: right;
 }
 
 .ap-word {
@@ -420,8 +502,17 @@ html:has(.ap-root) body {
 }
 
 .ap-detail__title {
+  color: var(--accent);
   font-size: calc(22 * var(--u));
   line-height: calc(27 * var(--u));
+}
+
+.ap-eyebrow {
+  color: var(--accent);
+  font-family: var(--font-code);
+  font-size: calc(14 * var(--u));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .ap-actions {
@@ -441,12 +532,22 @@ html:has(.ap-root) body {
   font-size: calc(18 * var(--u));
   line-height: calc(21.96 * var(--u));
   white-space: nowrap;
-  transition: background 0.3s ease;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.35s var(--ease);
 }
 
-.ap-btn--ice {
-  background: var(--ice);
-  color: var(--white);
+.ap-btn--accent {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 calc(8 * var(--u)) calc(28 * var(--u)) rgb(var(--accent-rgb) / 30%);
+}
+
+.ap-btn--accent:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 calc(10 * var(--u)) calc(36 * var(--u)) rgb(var(--accent-rgb) / 48%);
+  transform: translateY(calc(-2 * var(--u)));
 }
 
 .ap-btn--ghost {
@@ -455,13 +556,21 @@ html:has(.ap-root) body {
 }
 
 .ap-btn--ghost:hover {
+  border-color: rgb(var(--accent-rgb) / 70%);
   background: rgba(255, 255, 255, 0.2);
+  color: var(--accent);
 }
 
 .ap-link {
   width: fit-content;
   padding-bottom: calc(2 * var(--u));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgb(var(--accent-rgb) / 70%);
+  color: var(--accent);
+  transition: border-color 0.3s ease;
+}
+
+.ap-link:hover {
+  border-color: var(--accent);
 }
 
 .ap-tags {
@@ -472,9 +581,9 @@ html:has(.ap-root) body {
 
 .ap-tags span {
   padding: calc(6 * var(--u)) calc(12 * var(--u));
-  border: 1px solid var(--glass-edge);
+  border: 1px solid rgb(var(--accent-rgb) / 45%);
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--accent-rgb) / 10%);
   font-size: calc(14 * var(--u));
   line-height: calc(17 * var(--u));
 }
@@ -507,6 +616,19 @@ html:has(.ap-root) body {
   will-change: opacity, transform;
 }
 
+/* A thin sunrise line along the top edge of each glass card. */
+.ap-card::before {
+  position: absolute;
+  top: 0;
+  inset-inline: calc(24 * var(--u));
+  z-index: 3;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  content: '';
+  opacity: 0.9;
+}
+
 .ap-card::after {
   position: absolute;
   inset: 0;
@@ -530,6 +652,14 @@ html:has(.ap-root) body {
   margin-bottom: calc(14 * var(--u));
   font-size: calc(14 * var(--u));
   line-height: calc(17 * var(--u));
+}
+
+.ap-card__meta > :first-child {
+  color: var(--accent);
+  text-shadow: 0 1px calc(8 * var(--u)) rgba(0, 20, 45, 0.55);
+}
+
+.ap-card__meta > :not(:first-child) {
   opacity: 0.82;
 }
 
@@ -564,8 +694,50 @@ html:has(.ap-root) body {
   width: calc(5 * var(--u));
   height: calc(5 * var(--u));
   border-radius: 50%;
-  background: var(--white);
+  background: var(--accent);
+  box-shadow: 0 0 calc(6 * var(--u)) rgb(var(--accent-rgb) / 60%);
   content: '';
+}
+
+/* ---------- Site showcase cards (projects, articles) ---------- */
+
+/* The cards themselves keep the site's .feature-card styles; this only places them on the stage. */
+.ap-showcase {
+  position: absolute;
+  top: calc(104 * var(--u));
+  inset-inline: var(--pad-x) var(--pad-x-end);
+  align-items: stretch;
+  font-family: var(--font-body);
+  font-stretch: normal;
+  line-height: 1.6;
+}
+
+.ap-showcase__item {
+  display: flex;
+  min-width: 0;
+  grid-column: span 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  will-change: opacity, transform;
+}
+
+.ap-showcase__item > .feature-card-reveal {
+  width: 100%;
+}
+
+.ap-showcase .feature-card {
+  min-height: 15rem;
+  padding: var(--space-3);
+  box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) rgba(0, 8, 20, 0.35);
+}
+
+.ap-showcase .feature-card__eyebrow {
+  margin-top: var(--space-4);
+}
+
+.ap-showcase .feature-card__article-meta .feature-card__eyebrow {
+  margin-top: 0;
 }
 
 /* ---------- Preloader ---------- */
@@ -700,10 +872,12 @@ html:has(.ap-root) body {
   transform: translate(-50%, -50%);
   transition:
     transform 0.3s var(--ease),
-    background 0.3s ease;
+    background 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .ap-cursor.is-hover .ap-cursor__ring {
+  border-color: var(--accent);
   background: var(--orbit-fill-hover);
   transform: translate(-50%, -50%) scale(1.16);
 }
@@ -715,6 +889,11 @@ html:has(.ap-root) body {
   background: var(--white);
   box-shadow: var(--dot-shadow);
   transform: translate(-50%, -50%);
+  transition: background 0.3s ease;
+}
+
+.ap-cursor.is-hover .ap-cursor__dot {
+  background: var(--accent);
 }
 
 .ap-cursor__label {
@@ -776,8 +955,7 @@ html:has(.ap-root) body {
     font-size: calc(26 * var(--u));
   }
 
-  .ap-pill,
-  .ap-menu__label {
+  .ap-pill {
     display: none;
   }
 
@@ -846,6 +1024,22 @@ html:has(.ap-root) body {
 
   .ap-card__body {
     padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
+  }
+
+  .ap-showcase {
+    top: calc(84 * var(--u));
+    display: block;
+  }
+
+  .ap-showcase__item {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+  }
+
+  .ap-showcase .feature-card {
+    min-height: 14rem;
+    padding: var(--space-2);
   }
 
   .ap-card h3 {

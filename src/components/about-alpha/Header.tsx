@@ -39,7 +39,7 @@ export default function Header({ basePath, revealed, activeNav }: Props) {
         <span aria-hidden="true" className="ap-brand__slash">
           /
         </span>
-        <span>Job Not Found</span>
+        <span className="ap-brand__name">Job Not Found</span>
       </a>
 
       <div className="ap-controls" ref={controlsRef}>
@@ -58,28 +58,20 @@ export default function Header({ basePath, revealed, activeNav }: Props) {
           ))}
         </nav>
 
-        <div className="ap-menu">
-          <button
-            aria-controls="ap-menu-panel"
-            aria-expanded={open}
-            className="ap-menu__label"
-            onClick={() => setOpen((value) => !value)}
-            type="button"
-          >
+        <button
+          aria-controls="ap-menu-panel"
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="ap-menu-btn"
+          onClick={() => setOpen((value) => !value)}
+          ref={toggleRef}
+          type="button"
+        >
+          <img alt="" height={12} src={MENU_ICON_URL} width={12} />
+          <span aria-hidden="true" className="ap-menu-btn__label" dir="ltr">
             Menu
-          </button>
-          <button
-            aria-controls="ap-menu-panel"
-            aria-expanded={open}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            className="ap-menu__icon"
-            onClick={() => setOpen((value) => !value)}
-            ref={toggleRef}
-            type="button"
-          >
-            <img alt="" height={12} src={MENU_ICON_URL} width={12} />
-          </button>
-        </div>
+          </span>
+        </button>
 
         <div
           aria-label="Site navigation"

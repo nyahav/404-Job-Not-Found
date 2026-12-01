@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { createArticleCards, type ArticleSummary, type ShowcaseCardItem } from '../site/articleCards';
+import { featureItems } from '../site/FeatureBento';
 
 export interface CardData {
   meta: ReactNode;
@@ -20,7 +22,15 @@ export interface ChapterData {
   /** A wider copy column for the longer paragraphs. */
   wide?: boolean;
   cards?: CardData[];
+  /** The site's own showcase cards (same component and look as the old home page). */
+  showcase?: ShowcaseCardItem[];
+  /** Direction of the headline, for the English headlines. */
+  headlineDir?: 'ltr';
 }
+
+/** How many scroll-driven cards a chapter has. */
+export const cardCount = (chapter: ChapterData) =>
+  chapter.cards?.length ?? chapter.showcase?.length ?? 0;
 
 export interface NavLink {
   id: string;
@@ -28,11 +38,13 @@ export interface NavLink {
 }
 
 export const NAV_LINKS: NavLink[] = [
-  { id: 'about', label: 'אודות' },
+  { id: 'intro', label: 'אודות' },
   { id: 'journey', label: 'ניסיון' },
   { id: 'toolkit', label: 'כלים' },
   { id: 'project', label: 'פרויקט' },
   { id: 'education', label: 'השכלה' },
+  { id: 'explore', label: 'לחקור' },
+  { id: 'articles', label: 'מאמרים' },
   { id: 'contact', label: 'צור קשר' },
 ];
 
@@ -48,8 +60,7 @@ interface SiteLink {
 }
 
 export const siteLinks = (basePath: string): SiteLink[] => [
-  { href: basePath, label: 'Home' },
-  { href: `${basePath}about/`, label: 'About Me', current: true },
+  { href: basePath, label: 'Home', current: true },
   { href: `${basePath}cloud-architect/`, label: 'Cloud Architect' },
   { href: `${basePath}database-explorer/`, label: 'Database Explorer' },
   { href: `${basePath}3-am/`, label: '3AM Incident Lab' },
@@ -141,11 +152,11 @@ const principles = [
 const JOB_OFFSETS = [0, 72, 24, 96];
 const TRIO_OFFSETS = [0, 120, 40];
 
-export function buildChapters(basePath: string): ChapterData[] {
+export function buildChapters(basePath: string, articles: ArticleSummary[]): ChapterData[] {
   return [
     {
       id: 'intro',
-      nav: 'about',
+      nav: 'intro',
       weight: 1,
       line1: 'יהב ניר.',
       line2: 'מהנדס תוכנה.',
@@ -154,17 +165,17 @@ export function buildChapters(basePath: string): ChapterData[] {
         <>
           <p>מהנדס תוכנה, בונה מערכות שאפשר לסמוך עליהן.</p>
           <p>
-            אני מתכנן ומפתח שירותי Backend ומערכות מבוזרות - עם אהבה לביצועים, לאמינות, ולפרטים
+            אני מתכנן ומפתח שירותי בקאנד ומערכות מבוזרות - עם אהבה לביצועים, לאמינות, ולפרטים
             הקטנים שעושים מערכת טובה למערכת מצוינת.
           </p>
           <div className="ap-actions">
             <a
-              className="ap-btn ap-btn--ice"
+              className="ap-btn ap-btn--accent"
               data-cursor-label="כניסה"
               data-scroll-to="journey"
               href="#journey"
             >
-              מתחילים לטפס <span aria-hidden="true">↙</span>
+              מתחילים לחקור <span aria-hidden="true">↙</span>
             </a>
             <a
               className="ap-btn ap-btn--ghost"
@@ -176,29 +187,6 @@ export function buildChapters(basePath: string): ChapterData[] {
               קורות חיים <span aria-hidden="true">↓</span>
             </a>
           </div>
-        </>
-      ),
-    },
-    {
-      id: 'about',
-      nav: 'about',
-      weight: 1.1,
-      line1: 'בהירות נבנית',
-      line2: 'מהדברים הקטנים.',
-      wide: true,
-      detail: (
-        <>
-          <p className="ap-lead">
-            אני מהנדס תוכנה עם ניסיון בבניית שירותי Backend, שיפור אמינות מערכות ועבודה עם מערכות
-            מבוזרות.
-          </p>
-          <p>
-            אני נהנה לפתור בעיות מורכבות, לשפר ביצועים ולבנות שירותים יציבים שאפשר לסמוך עליהם.
-            בעיניי, הנדסה טובה מחברת בין חשיבה מערכתית, סקרנות, ויכולת להפוך את המורכב לפשוט.
-          </p>
-          <a className="ap-link" dir="ltr" href={`mailto:${EMAIL}`}>
-            {EMAIL} <span aria-hidden="true">↗</span>
-          </a>
         </>
       ),
     },
@@ -318,6 +306,34 @@ export function buildChapters(basePath: string): ChapterData[] {
       ],
     },
     {
+      id: 'explore',
+      nav: 'explore',
+      weight: 1.5,
+      line1: 'Built to be',
+      line2: 'explored.',
+      headlineDir: 'ltr',
+      detail: (
+        <p className="ap-eyebrow" dir="ltr">
+          Explore / 01—03
+        </p>
+      ),
+      showcase: featureItems,
+    },
+    {
+      id: 'articles',
+      nav: 'articles',
+      weight: 1.5,
+      line1: 'The notebook',
+      line2: 'Articles.',
+      headlineDir: 'ltr',
+      detail: (
+        <a className="ap-link" dir="ltr" href={`${basePath}articles/`}>
+          All articles <span aria-hidden="true">↗</span>
+        </a>
+      ),
+      showcase: createArticleCards(articles, 3),
+    },
+    {
       id: 'contact',
       nav: 'contact',
       weight: 1,
@@ -328,7 +344,7 @@ export function buildChapters(basePath: string): ChapterData[] {
           <p>נדבר?</p>
           <div className="ap-actions">
             <a
-              className="ap-btn ap-btn--ice"
+              className="ap-btn ap-btn--accent"
               data-cursor-label="כתבו לי"
               dir="ltr"
               href={`mailto:${EMAIL}`}

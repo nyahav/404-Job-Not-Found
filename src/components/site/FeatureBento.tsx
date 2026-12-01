@@ -6,7 +6,7 @@ interface FeatureBentoProps {
   basePath: string;
 }
 
-const items: FeatureCardItem[] = [
+export const featureItems: FeatureCardItem[] = [
   {
     layout: 'feature',
     href: 'cloud-architect/',
@@ -39,7 +39,7 @@ const items: FeatureCardItem[] = [
 export default function FeatureBento({ basePath }: FeatureBentoProps) {
   return (
     <div className="feature-grid">
-      {items.map((item, index) => (
+      {featureItems.map((item, index) => (
         <ShowcaseCard basePath={basePath} index={index} item={item} key={item.href} spotlight />
       ))}
     </div>

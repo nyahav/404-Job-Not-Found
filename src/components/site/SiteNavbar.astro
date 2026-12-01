@@ -8,7 +8,6 @@ const { basePath, currentPath } = Astro.props;
 const normalizedBasePath = basePath.endsWith('/') ? basePath : `${basePath}/`;
 const links = [
   { href: normalizedBasePath, label: 'Home', path: normalizedBasePath },
-  { href: `${normalizedBasePath}about/`, label: 'About Me', path: `${normalizedBasePath}about/` },
   {
     href: `${normalizedBasePath}cloud-architect/`,
     label: 'Cloud Architect',

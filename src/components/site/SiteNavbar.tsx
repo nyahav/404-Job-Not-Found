@@ -44,7 +44,6 @@ export default function SiteNavbar({ basePath, currentPath }: SiteNavbarProps) {
 
   const links = [
     { href: basePath, label: 'Home', path: basePath },
-    { href: `${basePath}about/`, label: 'About Me', path: `${basePath}about/` },
     {
       href: `${basePath}cloud-architect/`,
       label: 'Cloud Architect',

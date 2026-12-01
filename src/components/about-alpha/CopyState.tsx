@@ -37,7 +37,7 @@ export default function CopyState({ chapter, index, isHero, isLast, intro }: Pro
       data-wide={chapter.wide || undefined}
       id={chapter.id}
     >
-      <Heading className="ap-headline" id={`ap-${chapter.id}-title`}>
+      <Heading className="ap-headline" dir={chapter.headlineDir} id={`ap-${chapter.id}-title`}>
         <span className="ap-trim ap-sans ap-line1">{renderWords(line1, 0)}</span>{' '}
         <span className="ap-trim ap-serif ap-line2">{renderWords(line2, line1.length)}</span>
       </Heading>
