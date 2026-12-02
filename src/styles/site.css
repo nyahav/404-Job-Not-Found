@@ -144,16 +144,52 @@
   height: 1.2rem;
 }
 
+/* Round white menu button with the four-squares mark: same on every page and device. */
 .site-nav__toggle {
   display: none;
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background: var(--background-surface);
-  color: var(--text-primary);
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
   cursor: pointer;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.35s ease;
+}
+
+.site-nav__toggle:hover,
+.site-nav__toggle:focus-visible,
+.site-nav__toggle[aria-expanded='true'] {
+  background: var(--accent);
+  box-shadow: 0 0 1.4rem rgb(var(--accent-rgb, 255 153 51) / 50%);
+}
+
+.site-nav__icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform 0.45s ease;
+}
+
+.site-nav__icon--close {
+  display: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.site-nav__toggle:hover .site-nav__icon--menu {
+  transform: rotate(90deg);
+}
+
+.site-nav__toggle[aria-expanded='true'] .site-nav__icon--menu {
+  display: none;
+}
+
+.site-nav__toggle[aria-expanded='true'] .site-nav__icon--close {
+  display: block;
 }
 
 .site-nav__mobile {
