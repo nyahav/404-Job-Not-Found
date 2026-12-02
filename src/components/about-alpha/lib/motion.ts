@@ -93,3 +93,38 @@ export function buildTimeline(chapters: Array<{ weight: number; cardCount: numbe
     return { range: [a, b], copy, cardsDesktop, cardsPhone, anchor };
   });
 }
+
+/**
+ * Phones: maps scroll progress to cave progress so the camera nearly holds still while a chapter
+ * is on screen and flies forward between chapters. `drift` is the share of a chapter's frames
+ * spent while it is shown; the rest is spent in the gap before the next one.
+ */
+export function buildStationCurve(timeline: ChapterTiming[], drift = 0.2) {
+  const knots: Array<[progress: number, frame: number]> = [[0, 0]];
+  timeline.forEach((tl, i) => {
+    const [a, b] = tl.range;
+    const isFirst = i === 0;
+    const isLast = i === timeline.length - 1;
+    const h0 = tl.copy.enter ? tl.copy.enter[1] : a;
+    const h1 = tl.copy.exit ? tl.copy.exit[0] : b;
+    const mid = (a + b) / 2;
+    const half = (drift * (b - a)) / 2;
+    // First chapter starts on frame 0; the last lands on the final frame as soon as it arrives.
+    const f0 = isFirst ? 0 : isLast ? 1 : mid - half;
+    const f1 = isFirst ? 2 * half : isLast ? 1 : mid + half;
+    knots.push([h0, f0], [h1, f1]);
+  });
+  knots.push([1, 1]);
+
+  return (progress: number) => {
+    for (let k = 1; k < knots.length; k += 1) {
+      const [p1, f1] = knots[k];
+      if (progress > p1 && k < knots.length - 1) continue;
+      const [p0, f0] = knots[k - 1];
+      const t = invLerp(p0, p1, progress);
+      // Odd segments are the flights between stations (eased); even ones are holds (steady drift).
+      return lerp(f0, f1, k % 2 === 1 ? easeInOutCubic(t) : t);
+    }
+    return 1;
+  };
+}

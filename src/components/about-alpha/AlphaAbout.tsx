@@ -9,11 +9,13 @@ import {
   INTRO_AT_MS,
   LOADER_TIMEOUT_MS,
   MIN_LOADER_MS,
+  PHONE_STATION_DRIFT,
   POINTER_SMOOTHING,
   RING,
   SCROLL_SMOOTHING,
   SWAY,
   VH_PER_WEIGHT,
+  VH_PER_WEIGHT_PHONE,
 } from './config';
 import type { ArticleSummary } from '../site/articleCards';
 import { buildChapters, cardCount } from './content';
@@ -24,6 +26,7 @@ import { BurnRenderer } from './lib/burnRenderer';
 import { DepthRenderer } from './lib/depthRenderer';
 import { updateGlass } from './lib/glassBlur';
 import {
+  buildStationCurve,
   buildTimeline,
   clamp,
   damp,
@@ -139,6 +142,9 @@ export default function AlphaAbout({ basePath, articles }: Props) {
         ready = true;
       }, LOADER_TIMEOUT_MS),
     );
+
+    // Phones: the cave flies between chapters instead of creeping evenly.
+    const stationCurve = buildStationCurve(timeline, PHONE_STATION_DRIFT);
 
     // Elements the loop drives.
     const copyEls = chapters.map((_, i) =>
@@ -344,7 +350,8 @@ export default function AlphaAbout({ basePath, articles }: Props) {
       // Scroll progress and the cave frame.
       progress = lerp(progress, target, damp(SCROLL_SMOOTHING, dt));
       if (Math.abs(progress - target) < 1e-5) progress = target;
-      const index = Math.round(progress * (FRAME_COUNT - 1));
+      const cavePos = isPhone && !reduced ? stationCurve(progress) : progress;
+      const index = Math.round(cavePos * (FRAME_COUNT - 1));
       sequence.request(index);
       const frame = sequence.nearest(index);
       const kp = damp(POINTER_SMOOTHING, dt);
@@ -407,10 +414,15 @@ export default function AlphaAbout({ basePath, articles }: Props) {
   }, [chapters, timeline]);
 
   const sceneHeight = `${100 + totalWeight * VH_PER_WEIGHT}vh`;
+  const sceneHeightPhone = `${100 + totalWeight * VH_PER_WEIGHT_PHONE}vh`;
 
   return (
     <div className="ap-root" dir="rtl" ref={rootRef}>
-      <div className="ap-scene" ref={sceneRef} style={{ '--scene-h': sceneHeight } as CSSProperties}>
+      <div
+        className="ap-scene"
+        ref={sceneRef}
+        style={{ '--scene-h': sceneHeight, '--scene-h-phone': sceneHeightPhone } as CSSProperties}
+      >
         <div className="ap-stage" ref={stageRef}>
           <div aria-hidden="true" className="ap-probe" ref={probeRef} />
           <div className="ap-cave" ref={caveHostRef} />

@@ -25,6 +25,10 @@ export const CARD_BLUR = 24; // CSS px
 
 /** Scroll length per unit of chapter weight, in vh (plus one screen for the pinned stage). */
 export const VH_PER_WEIGHT = 95;
+/** Phones: a shorter scroll, so each swipe carries the cave further. */
+export const VH_PER_WEIGHT_PHONE = 65;
+/** Phones: share of a chapter's cave frames spent while it is on screen (the rest is the flight). */
+export const PHONE_STATION_DRIFT = 0.2;
 
 export const FONT_LOADS: Array<[font: string, text?: string]> = [
   ['400 1em "Instrument Sans"'],

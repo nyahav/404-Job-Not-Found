@@ -131,6 +131,12 @@ html:has(.ap-root) body {
   height: var(--scene-h, 1100vh);
 }
 
+@media (max-width: 1023px) {
+  .ap-scene {
+    height: var(--scene-h-phone, var(--scene-h, 760vh));
+  }
+}
+
 .ap-stage {
   position: sticky;
   top: 0;

@@ -55,7 +55,6 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { id: 'intro', label: 'אודות' },
   { id: 'journey', label: 'ניסיון' },
-  { id: 'toolkit', label: 'כלים' },
   { id: 'project', label: 'פרויקט' },
   { id: 'education', label: 'השכלה' },
   { id: 'explore', label: 'לחקור' },
@@ -86,6 +85,9 @@ export const siteLinks = (basePath: string): SiteLink[] => [
 ];
 
 const EMAIL = 'yahavnirr@gmail.com';
+const PROJECT_REPO = 'https://github.com/nyahav/Multi-agent-customer-support-on-AWS';
+const PROJECT_VIDEO =
+  'https://github.com/user-attachments/assets/7704c157-7519-4056-8d67-584bd62e0a2a';
 
 const experience = [
   {
@@ -161,8 +163,6 @@ const principles = [
   },
 ];
 
-const TRIO_OFFSETS = [0, 120, 40];
-
 export function buildChapters(basePath: string, articles: ArticleSummary[]): ChapterData[] {
   return [
     {
@@ -229,21 +229,6 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
       })),
     },
     {
-      id: 'toolkit',
-      nav: 'toolkit',
-      weight: 1.6,
-      line1: 'הכלים הם',
-      line2: 'רק ההתחלה.',
-      detail: <p>הטכנולוגיה משתנה. היכולת לבחור את הכלי הנכון נשארת.</p>,
-      cards: skillGroups.map((group, index) => ({
-        offset: TRIO_OFFSETS[index] ?? 0,
-        inlineTitle: true,
-        meta: <span>{group.number}</span>,
-        title: group.title,
-        body: <p dir={group.dir}>{group.skills}</p>,
-      })),
-    },
-    {
       id: 'project',
       nav: 'project',
       weight: 1.2,
@@ -265,6 +250,28 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
                 {tag}
               </span>
             ))}
+          </div>
+          <div className="ap-actions">
+            <a
+              className="ap-btn ap-btn--ghost"
+              data-cursor-label="קוד"
+              dir="ltr"
+              href={PROJECT_REPO}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              GitHub Repo <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              className="ap-btn ap-btn--ghost"
+              data-cursor-label="צפייה"
+              dir="ltr"
+              href={PROJECT_VIDEO}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Watch Video <span aria-hidden="true">▶</span>
+            </a>
           </div>
         </>
       ),
@@ -300,6 +307,17 @@ export function buildChapters(basePath: string, articles: ArticleSummary[]): Cha
           title: 'לוחם וחובש קרבי',
           body: <p>פלס״ר 7. הכשרת חיילים למצבי לחץ ופיתוח עבודת צוות, אחריות ויכולת הסתגלות.</p>,
         },
+        ...skillGroups.map((group) => ({
+          offset: 0,
+          meta: (
+            <>
+              <span>כלים</span>
+              <span aria-hidden="true">{group.number}</span>
+            </>
+          ),
+          title: group.title,
+          body: <p dir={group.dir}>{group.skills}</p>,
+        })),
         ...principles.map((principle) => ({
           offset: 0,
           meta: <span>{principle.number}</span>,
