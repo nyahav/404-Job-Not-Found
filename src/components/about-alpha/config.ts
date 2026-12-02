@@ -34,14 +34,30 @@ export const FONT_LOADS: Array<[font: string, text?: string]> = [
 ];
 
 /**
- * The ice symbol in the final frame spins while the contact section is on screen.
- * center: in texture UV (y up), radius: in image-height units.
+ * The ice symbol in the final frame sways on its vertical axis while the contact
+ * section is on screen; the cave around it stays still.
+ * Geometry is in source-image pixels (1920x1080, y down), traced from the last frame.
  */
-export const SPIN = {
-  center: { x: 0.5, y: 0.526 },
-  radius: 0.25,
-  /** radians per second at full speed */
-  speed: (Math.PI * 2) / 10,
+export const SWAY = {
+  /** max turn either way, radians */
+  amplitude: (30 * Math.PI) / 180,
+  /** one full left-right-left swing, ms */
+  periodMs: 6000,
+  /** x of the vertical axis, and the y the perspective is centred on */
+  pivot: { x: 962, y: 540 },
+  /** perspective distance, px (smaller = stronger 3D) */
+  focal: 1500,
+  /** flat-top hexagon lobes: centres and apothem (centre to flat edge) */
+  lobes: [
+    { x: 962, y: 395 },
+    { x: 856, y: 610 },
+    { x: 1068, y: 610 },
+  ],
+  apothem: 106,
+  /** extra px around the hexagons so the glowing rim moves with the symbol */
+  margin: 8,
+  /** offset of the ice's back face, px (its thickness shows on the right) */
+  extrude: { x: 20, y: 4 },
 };
 
 /** Ring carousel: hold on each card, then turn to the next. */

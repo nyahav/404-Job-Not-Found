@@ -81,7 +81,7 @@ export function buildTimeline(chapters: Array<{ weight: number; cardCount: numbe
       });
     }
 
-    // The last chapter's anchor is the very end, where the final frame (and the symbol spin) is.
+    // The last chapter's anchor is the very end, where the final frame (and the symbol sway) is.
     const anchor = isFirst
       ? 0
       : isLast

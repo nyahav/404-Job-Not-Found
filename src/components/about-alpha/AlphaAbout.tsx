@@ -12,7 +12,7 @@ import {
   POINTER_SMOOTHING,
   RING,
   SCROLL_SMOOTHING,
-  SPIN,
+  SWAY,
   VH_PER_WEIGHT,
 } from './config';
 import type { ArticleSummary } from '../site/articleCards';
@@ -200,23 +200,21 @@ export default function AlphaAbout({ basePath, articles }: Props) {
       }
     };
 
-    // The ice symbol spins while the last frame (contact section) is on screen.
+    // The ice symbol sways on its vertical axis while the last frame (contact section) is on screen.
     const TAU = Math.PI * 2;
-    let spinAngle = 0;
-    let spinSpeed = 0;
-    const updateSpin = (dt: number, onLastFrame: boolean) => {
+    let swayPhase = 0;
+    let swayAmp = 0;
+    const updateSway = (dt: number, onLastFrame: boolean) => {
       const active = onLastFrame && !reduced;
-      if (active) {
-        spinSpeed = lerp(spinSpeed, SPIN.speed, damp(0.03, dt));
-        spinAngle = (spinAngle + spinSpeed * (dt / 1000)) % TAU;
-      } else if (spinAngle !== 0) {
-        // Settle back to the symbol's normal pose by the shortest way round.
-        spinSpeed = 0;
-        const target = spinAngle > Math.PI ? TAU : 0;
-        spinAngle = lerp(spinAngle, target, damp(0.12, dt));
-        if (Math.abs(spinAngle - target) < 0.002) spinAngle = 0;
+      // Ease the swing in on arrival and out (back to the normal pose) on leaving.
+      swayAmp = lerp(swayAmp, active ? SWAY.amplitude : 0, damp(active ? 0.025 : 0.1, dt));
+      if (!active && swayAmp < 0.001) {
+        swayAmp = 0;
+        swayPhase = 0;
+        return 0;
       }
-      return spinAngle;
+      swayPhase = (swayPhase + (dt / SWAY.periodMs) * TAU) % TAU;
+      return swayAmp * Math.sin(swayPhase);
     };
 
     // Write styles only when they change.
@@ -353,9 +351,9 @@ export default function AlphaAbout({ basePath, articles }: Props) {
       pointer.x = lerp(pointer.x, pointerTarget.x, kp);
       pointer.y = lerp(pointer.y, pointerTarget.y, kp);
       const lastFrame = sequence.frames[FRAME_COUNT - 1];
-      const spin = updateSpin(dt, index === FRAME_COUNT - 1 && frame !== null && frame === lastFrame);
+      const sway = updateSway(dt, index === FRAME_COUNT - 1 && frame !== null && frame === lastFrame);
       if (renderer && frame) {
-        renderer.draw(frame, pointer.x, pointer.y, spin);
+        renderer.draw(frame, pointer.x, pointer.y, sway);
         updateGlass(stage, cave);
       }
 
